@@ -8,7 +8,7 @@ from io import StringIO
 
 from psycopg2 import OperationalError
 
-from odoo import api, models, tools
+from odoo import api, models
 from odoo.service.model import PG_CONCURRENCY_ERRORS_TO_RETRY
 
 from odoo.addons.queue_job.controllers.main import PG_RETRY
@@ -69,7 +69,7 @@ class QueueJob(models.Model):
                 # Automatically retry the typical transaction serialization errors
                 if err.pgcode not in PG_CONCURRENCY_ERRORS_TO_RETRY:
                     raise
-                message = tools.ustr(err.pgerror, errors="replace")
+                message = err.pgerror or str(err)
                 job.postpone(result=message, seconds=PG_RETRY)
                 job.set_pending(reset_retry=False)
                 job.store()
